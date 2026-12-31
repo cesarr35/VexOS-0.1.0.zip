@@ -1,0 +1,38 @@
+
+name: Build VexOS APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'VexOS-0.1.0.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: unzip -q VexOS-0.1.0.zip
+
+      - name: Build APK
+        working-directory: VexOS
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VexOS-0.1.0-debug
+          path: VexOS/app/build/outputs/apk/debug/app-debug.apk
